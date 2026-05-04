@@ -15,7 +15,6 @@ const navItems = [
   {
     label: "OVERVIEW",
     items: [
-      { to: "/", icon: <RiDashboardLine />, label: "Dashboard" },
       { to: "/leads", icon: <RiMessage2Line />, label: "Leads", badge: "New" },
     ],
   },
@@ -41,9 +40,9 @@ const navItems = [
 ];
 
 const pageTitles = {
-  "/": "Dashboard", "/hero": "Hero Section", "/services": "Services",
+  "/leads": "Leads", "/hero": "Hero Section", "/services": "Services",
   "/reviews": "Reviews", "/transformations": "Transformations",
-  "/leads": "Leads", "/faqs": "FAQs", "/blogs": "Blogs",
+  "/faqs": "FAQs", "/blogs": "Blogs",
   "/offers": "Offers", "/ticker": "Ticker Tape", "/categories": "Category Manager",
 };
 

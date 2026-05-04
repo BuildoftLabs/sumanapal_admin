@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import {
-  collection, getDocs, addDoc, deleteDoc, doc, query, where,
+  collection, getDocs, addDoc, deleteDoc, doc, updateDoc, query, where,
 } from "firebase/firestore";
 import { db } from "../firebase";
 import Modal from "../components/Modal";
-import { RiAddLine, RiDeleteBinLine, RiPriceTag3Line } from "react-icons/ri";
+import {
+  RiAddLine, RiDeleteBinLine, RiPriceTag3Line, RiEditLine,
+} from "react-icons/ri";
 
 // Sections that use categories
 export const CATEGORY_SECTIONS = [
@@ -20,6 +22,7 @@ export default function Categories() {
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState(EMPTY);
+  const [editId, setEditId] = useState(null); // null = adding, string = editing
   const [saving, setSaving] = useState(false);
 
   async function load() {
@@ -31,24 +34,53 @@ export default function Categories() {
   }
   useEffect(() => { load(); }, []);
 
+  function openAdd(section = "services") {
+    setEditId(null);
+    setForm({ name: "", section });
+    setModal(true);
+  }
+
+  function openEdit(cat) {
+    setEditId(cat.id);
+    setForm({ name: cat.name, section: cat.section });
+    setModal(true);
+  }
+
+  function closeModal() {
+    setModal(false);
+    setEditId(null);
+    setForm(EMPTY);
+  }
+
   async function handleSave(e) {
     e.preventDefault();
     const trimmed = form.name.trim();
     if (!trimmed) return;
-    // Prevent duplicates within same section
+
+    // Prevent duplicates (exclude current doc when editing)
     const exists = all.find(
-      (c) => c.section === form.section && c.name.toLowerCase() === trimmed.toLowerCase()
+      (c) =>
+        c.section === form.section &&
+        c.name.toLowerCase() === trimmed.toLowerCase() &&
+        c.id !== editId
     );
     if (exists) { alert("This category already exists in that section."); return; }
+
     setSaving(true);
-    await addDoc(collection(db, "categories"), {
-      name: trimmed,
-      section: form.section,
-      createdAt: new Date().toISOString(),
-    });
+    if (editId) {
+      await updateDoc(doc(db, "categories", editId), {
+        name: trimmed,
+        section: form.section,
+      });
+    } else {
+      await addDoc(collection(db, "categories"), {
+        name: trimmed,
+        section: form.section,
+        createdAt: new Date().toISOString(),
+      });
+    }
     setSaving(false);
-    setModal(false);
-    setForm(EMPTY);
+    closeModal();
     load();
   }
 
@@ -71,7 +103,7 @@ export default function Categories() {
             Manage categories used across Services, Transformations, and Blogs
           </p>
         </div>
-        <button className="btn btn-primary" onClick={() => { setForm(EMPTY); setModal(true); }}>
+        <button className="btn btn-primary" onClick={() => openAdd()}>
           <RiAddLine /> New Category
         </button>
       </div>
@@ -98,7 +130,7 @@ export default function Categories() {
                   <button
                     className="btn btn-ghost"
                     style={{ padding: "6px 14px", fontSize: 12 }}
-                    onClick={() => { setForm({ name: "", section: sec.key }); setModal(true); }}
+                    onClick={() => openAdd(sec.key)}
                   >
                     <RiAddLine /> Add to {sec.label}
                   </button>
@@ -124,8 +156,28 @@ export default function Categories() {
                         <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>
                           {cat.name}
                         </span>
+
+                        {/* Edit button */}
+                        <button
+                          onClick={() => openEdit(cat)}
+                          title="Edit"
+                          style={{
+                            background: "none", border: "none",
+                            color: "var(--text-muted)", cursor: "pointer",
+                            display: "grid", placeItems: "center",
+                            padding: 2, borderRadius: 4,
+                            transition: "color 0.15s",
+                          }}
+                          onMouseEnter={(e) => e.currentTarget.style.color = sec.color}
+                          onMouseLeave={(e) => e.currentTarget.style.color = "var(--text-muted)"}
+                        >
+                          <RiEditLine size={13} />
+                        </button>
+
+                        {/* Delete button */}
                         <button
                           onClick={() => handleDelete(cat.id)}
+                          title="Delete"
                           style={{
                             background: "none", border: "none",
                             color: "var(--text-muted)", cursor: "pointer",
@@ -148,7 +200,13 @@ export default function Categories() {
         </div>
       )}
 
-      <Modal isOpen={modal} onClose={() => setModal(false)} title="Add New Category" size="sm">
+      {/* Add / Edit Modal */}
+      <Modal
+        isOpen={modal}
+        onClose={closeModal}
+        title={editId ? "Edit Category" : "Add New Category"}
+        size="sm"
+      >
         <form onSubmit={handleSave} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div className="form-group">
             <label className="form-label">Section</label>
@@ -175,9 +233,9 @@ export default function Categories() {
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             <button className="btn btn-primary" type="submit" disabled={saving}>
-              {saving ? "Adding…" : "Add Category"}
+              {saving ? "Saving…" : editId ? "Save Changes" : "Add Category"}
             </button>
-            <button className="btn btn-ghost" type="button" onClick={() => setModal(false)}>
+            <button className="btn btn-ghost" type="button" onClick={closeModal}>
               Cancel
             </button>
           </div>

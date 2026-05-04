@@ -2,7 +2,6 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import Login from "./pages/Login";
 import DashboardLayout from "./components/DashboardLayout";
-import Dashboard from "./pages/Dashboard";
 import Hero from "./pages/Hero";
 import Services from "./pages/Services";
 import Reviews from "./pages/Reviews";
@@ -31,7 +30,7 @@ export default function App() {
           </PrivateRoute>
         }
       >
-        <Route index element={<Dashboard />} />
+        <Route index element={<Navigate to="/leads" replace />} />
         <Route path="hero" element={<Hero />} />
         <Route path="services" element={<Services />} />
         <Route path="reviews" element={<Reviews />} />
