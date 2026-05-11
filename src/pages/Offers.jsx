@@ -19,6 +19,16 @@ const EMPTY = {
   // Timer fields
   timerEnabled: false,
   timerTarget: "",          // ISO datetime string
+  // Testimonial / What client say
+  clientSayEnabled: false,
+  clientSayStars: 5,
+  clientSayText: "",
+  clientSayName: "",
+  clientSayAge: "",
+  clientSayGender: "Female",
+  // Terms and condition
+  termsEnabled: false,
+  termsText: "",
 };
 
 function mkBlock() {
@@ -90,6 +100,9 @@ export default function Offers() {
       timerEnabled: Boolean(form.timerEnabled),
       // Store as ISO string; clear if timer is off
       timerTarget: form.timerEnabled ? new Date(form.timerTarget).toISOString() : "",
+      clientSayEnabled: Boolean(form.clientSayEnabled),
+      clientSayStars: Number(form.clientSayStars),
+      termsEnabled: Boolean(form.termsEnabled),
       updatedAt: new Date().toISOString(),
     };
     if (editing) await updateDoc(doc(db, "offers", editing), payload);
@@ -150,6 +163,10 @@ export default function Offers() {
                     {item.descriptionBlocks.length} content block{item.descriptionBlocks.length !== 1 ? "s" : ""}
                   </p>
                 )}
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+                  {item.clientSayEnabled && <span className="pill pill-blue">Testimonial</span>}
+                  {item.termsEnabled && <span className="pill pill-purple">T&amp;C Included</span>}
+                </div>
                 <div style={{ display: "flex", gap: 8 }}>
                   <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => openEdit(item)}>
                     <RiEditLine /> Edit
@@ -261,6 +278,103 @@ export default function Offers() {
                     ⏳ Countdown ends: <strong>{fmtTimer(form.timerTarget)}</strong>
                   </p>
                 )}
+              </div>
+            )}
+          </div>
+          {/* ── What Client Say (Testimonial) ── */}
+          <div className="card" style={{ padding: 16, gap: 14, display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <button
+                type="button"
+                onClick={() => set("clientSayEnabled", !form.clientSayEnabled)}
+                style={{
+                  width: 42, height: 24, borderRadius: 99, border: "none", cursor: "pointer",
+                  background: form.clientSayEnabled ? "var(--accent)" : "var(--border)",
+                  position: "relative", transition: "background 0.2s", flexShrink: 0,
+                }}
+              >
+                <span style={{
+                  position: "absolute", top: 3,
+                  left: form.clientSayEnabled ? 21 : 3,
+                  width: 18, height: 18, borderRadius: "50%",
+                  background: "#fff", transition: "left 0.2s",
+                }} />
+              </button>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>
+                  🗣️ What Client Say
+                </div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
+                  Include a testimonial section on this offer
+                </div>
+              </div>
+            </div>
+
+            {form.clientSayEnabled && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Client Name</label>
+                    <input className="form-input" value={form.clientSayName} onChange={(e) => set("clientSayName", e.target.value)} />
+                  </div>
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Stars (1-5)</label>
+                    <input className="form-input" type="number" min="1" max="5" value={form.clientSayStars} onChange={(e) => set("clientSayStars", e.target.value)} />
+                  </div>
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Age</label>
+                    <input className="form-input" value={form.clientSayAge} onChange={(e) => set("clientSayAge", e.target.value)} />
+                  </div>
+                  <div className="form-group" style={{ margin: 0 }}>
+                    <label className="form-label">Gender</label>
+                    <select className="form-input" value={form.clientSayGender} onChange={(e) => set("clientSayGender", e.target.value)}>
+                      <option value="Female">Female</option>
+                      <option value="Male">Male</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label">Testimonial Text</label>
+                  <textarea className="form-input" rows={3} value={form.clientSayText} onChange={(e) => set("clientSayText", e.target.value)} />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* ── Terms and Conditions ── */}
+          <div className="card" style={{ padding: 16, gap: 14, display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <button
+                type="button"
+                onClick={() => set("termsEnabled", !form.termsEnabled)}
+                style={{
+                  width: 42, height: 24, borderRadius: 99, border: "none", cursor: "pointer",
+                  background: form.termsEnabled ? "var(--accent)" : "var(--border)",
+                  position: "relative", transition: "background 0.2s", flexShrink: 0,
+                }}
+              >
+                <span style={{
+                  position: "absolute", top: 3,
+                  left: form.termsEnabled ? 21 : 3,
+                  width: 18, height: 18, borderRadius: "50%",
+                  background: "#fff", transition: "left 0.2s",
+                }} />
+              </button>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>
+                  📜 Terms &amp; Conditions
+                </div>
+                <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
+                  Include terms and conditions for this offer
+                </div>
+              </div>
+            </div>
+
+            {form.termsEnabled && (
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label">Terms Text</label>
+                <textarea className="form-input" rows={4} value={form.termsText} onChange={(e) => set("termsText", e.target.value)} />
               </div>
             )}
           </div>

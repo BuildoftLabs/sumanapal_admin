@@ -12,6 +12,7 @@ import Blogs from "./pages/Blogs";
 import Offers from "./pages/Offers";
 import TickerTape from "./pages/TickerTape";
 import Categories from "./pages/Categories";
+import About from "./pages/About";
 
 function PrivateRoute({ children }) {
   const { currentUser } = useAuth();
@@ -32,6 +33,7 @@ export default function App() {
       >
         <Route index element={<Navigate to="/leads" replace />} />
         <Route path="hero" element={<Hero />} />
+        <Route path="about" element={<About />} />
         <Route path="services" element={<Services />} />
         <Route path="reviews" element={<Reviews />} />
         <Route path="transformations" element={<Transformations />} />

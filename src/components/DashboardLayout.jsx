@@ -22,6 +22,7 @@ const navItems = [
     label: "WEBSITE SECTIONS",
     items: [
       { to: "/hero", icon: <RiHome3Line />, label: "Hero Section" },
+      { to: "/about", icon: <RiUserLine />, label: "About Me" },
       { to: "/services", icon: <RiServiceLine />, label: "Services" },
       { to: "/reviews", icon: <RiStarLine />, label: "Reviews" },
       { to: "/transformations", icon: <RiExchangeLine />, label: "Transformations" },
@@ -40,7 +41,7 @@ const navItems = [
 ];
 
 const pageTitles = {
-  "/leads": "Leads", "/hero": "Hero Section", "/services": "Services",
+  "/leads": "Leads", "/hero": "Hero Section", "/about": "About Me", "/services": "Services",
   "/reviews": "Reviews", "/transformations": "Transformations",
   "/faqs": "FAQs", "/blogs": "Blogs",
   "/offers": "Offers", "/ticker": "Ticker Tape", "/categories": "Category Manager",
